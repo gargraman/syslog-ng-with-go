@@ -47,6 +47,27 @@ int initialize_engine(const char* filename, const char* module_path) {
     return 0;
 }
 
+static void free_patterns(PatternDB* db) {
+    for (int i = 0; i < db->pattern_count; i++) {
+        Pattern* p = &db->patterns[i];
+        if (p->pattern_regex) free(p->pattern_regex);
+        if (p->program_filter) free(p->program_filter);
+        if (p->keys) {
+            for (int j = 0; j < p->kv_count; j++) {
+                if (p->keys[j]) free(p->keys[j]);
+            }
+            free(p->keys);
+        }
+        if (p->values) {
+            for (int j = 0; j < p->kv_count; j++) {
+                if (p->values[j]) free(p->values[j]);
+            }
+            free(p->values);
+        }
+    }
+    db->pattern_count = 0;
+}
+
 int reload_pattern_db(const char* filename, int workerId) {
     if (workerId < 0 || workerId >= MAX_WORKERS) {
         return -1;
@@ -54,6 +75,8 @@ int reload_pattern_db(const char* filename, int workerId) {
     
     PatternDB* db = (workerId >= 0) ? &worker_dbs[workerId] : &default_db;
     pthread_mutex_lock(&db->lock);
+    
+    free_patterns(db);
     
     db->pattern_count = 3;
     
@@ -139,7 +162,9 @@ void match_pattern(const char* pattern, size_t pattern_len, const char* program,
 void cleanup_engine() {
     pthread_mutex_lock(&init_lock);
     
+    free_patterns(&default_db);
     for (int i = 0; i < MAX_WORKERS; i++) {
+        free_patterns(&worker_dbs[i]);
         pthread_mutex_destroy(&worker_dbs[i].lock);
     }
     pthread_mutex_destroy(&default_db.lock);
