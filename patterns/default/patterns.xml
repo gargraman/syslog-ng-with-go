@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<patterndb version='4' pub_date='2025-01-01'>
+  <ruleset name='default' id='default-ruleset'>
+    <patterns>
+      <pattern>sshd</pattern>
+      <pattern>nginx</pattern>
+      <pattern>error</pattern>
+    </patterns>
+    <rules>
+      <rule provider='default' id='auth-failure' class='security'>
+        <patterns>
+          <pattern>authentication failure</pattern>
+        </patterns>
+        <tags>
+          <tag>event_type:auth_failure</tag>
+          <tag>severity:high</tag>
+        </tags>
+      </rule>
+      <rule provider='default' id='http-request' class='web'>
+        <patterns>
+          <pattern>GET</pattern>
+          <pattern>POST</pattern>
+        </patterns>
+        <tags>
+          <tag>event_type:http_request</tag>
+          <tag>severity:info</tag>
+        </tags>
+      </rule>
+      <rule provider='default' id='error' class='system'>
+        <patterns>
+          <pattern>error</pattern>
+          <pattern>failed</pattern>
+        </patterns>
+        <tags>
+          <tag>event_type:error</tag>
+          <tag>severity:error</tag>
+        </tags>
+      </rule>
+    </rules>
+  </ruleset>
+</patterndb>

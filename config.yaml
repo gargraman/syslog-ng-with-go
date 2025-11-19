@@ -1,0 +1,22 @@
+app:
+  workers: 4
+  batch_size: 100
+  high_throughput: true
+
+patterndb:
+  default_path: "patterns/default/patterns.xml"
+  customers_path: "patterns/customers/"
+
+input:
+  path: "input"
+  format: "json"
+
+output:
+  path: "output"
+  matched_dir: "matched"
+  unmatched_dir: "unmatched"
+  errors_dir: "errors"
+  format: "json"
+
+metrics:
+  enabled: true

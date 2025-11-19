@@ -1,0 +1,57 @@
+[
+  {
+    "rawsrchostname": "server1.example.com",
+    "rawmsg": "sshd[12345]: authentication failure for user admin from 192.168.1.100",
+    "meta_sip4": "192.168.1.100",
+    "meta_sp": 22,
+    "program": "sshd",
+    "rawmsghostname": "server1",
+    "meta_ts": 1700000000,
+    "_eventid": "evt-001",
+    "customer_id": "customer1"
+  },
+  {
+    "rawsrchostname": "webserver1.example.com",
+    "rawmsg": "nginx: 192.168.1.50 - - [19/Nov/2025:10:15:30 +0000] GET /api/users HTTP/1.1 200",
+    "meta_sip4": "192.168.1.50",
+    "meta_sp": 80,
+    "program": "nginx",
+    "rawmsghostname": "webserver1",
+    "meta_ts": 1700000060,
+    "_eventid": "evt-002",
+    "customer_id": "customer1"
+  },
+  {
+    "rawsrchostname": "appserver1.example.com",
+    "rawmsg": "application error: database connection failed",
+    "meta_sip4": "192.168.1.200",
+    "meta_sp": 5432,
+    "program": "myapp",
+    "rawmsghostname": "appserver1",
+    "meta_ts": 1700000120,
+    "_eventid": "evt-003",
+    "customer_id": "customer1"
+  },
+  {
+    "rawsrchostname": "server2.example.com",
+    "rawmsg": "sshd[54321]: Accepted publickey for root from 10.0.0.5 port 55123 ssh2",
+    "meta_sip4": "10.0.0.5",
+    "meta_sp": 22,
+    "program": "sshd",
+    "rawmsghostname": "server2",
+    "meta_ts": 1700000180,
+    "_eventid": "evt-004",
+    "customer_id": "customer2"
+  },
+  {
+    "rawsrchostname": "webserver2.example.com",
+    "rawmsg": "nginx: 10.0.1.25 - - [19/Nov/2025:10:18:45 +0000] POST /api/login HTTP/1.1 201",
+    "meta_sip4": "10.0.1.25",
+    "meta_sp": 443,
+    "program": "nginx",
+    "rawmsghostname": "webserver2",
+    "meta_ts": 1700000240,
+    "_eventid": "evt-005",
+    "customer_id": "customer2"
+  }
+]

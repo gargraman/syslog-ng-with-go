@@ -1,0 +1,193 @@
+optimize the prompt for generating the application
+
+Generate a production-ready Go application similar to the analyzed parsing service with the following
+  comprehensive requirements:
+
+  Core Architecture Requirements
+
+  1. CGO-Integrated Native C Library Bindings
+
+  Create a high-performance log parsing service that integrates C libraries via CGO:
+  - Embedded C Libraries: Include https://github.com/syslog-ng/syslog-ng/tree/syslog-ng-4.10.2 and https://github.com/balabit/eventlog framework equivalents
+  - CGO Bridge Layer: Implement callback mechanisms between Go and C contexts
+  - Memory Management: Proper C memory allocation/deallocation with Go runtime integration
+  - Thread Safety: Concurrent processing support across multiple worker threads
+
+  2. Multi-Stage Processing Pipeline
+
+  Implement a three-stage processing architecture:
+  Raw Logs → Parsing Stage → Decoration Stage → Transform Stage → Output
+
+  Key Components:
+  - Parse Stage: Extract structured fields from raw log messages
+  - Worker Pool: Multi-worker concurrent processing with configurable pool size
+  - Batch Processing: Process events in batches for optimal throughput
+  - Pattern Database Engine: Support both default and customer-specific pattern databases
+
+  Required Data Structures
+
+  3. Core Data Models
+
+  type RawMessage struct {
+      MessageSourceHostName string `json:"rawsrchostname"`
+      Rawmsg                string `json:"rawmsg"`
+      Meta_sip4             string `json:"meta_sip4"`
+      Meta_sp               int    `json:"meta_sp"`
+      Program               string `json:"program"`
+      RawmsgHostName        string `json:"rawmsghostname"`
+      Meta_ts               int    `json:"meta_ts"`
+      Eventid               string `json:"_eventid"`
+      // Additional metadata fields
+  }
+
+  type BatchInfo struct {
+      parsedEvents      int
+      perCustomerEvents int
+      reload            bool
+      fileExists        bool
+      fileEmpty         bool
+      patternDbPath     string
+  }
+
+  type WorkerId struct {
+      ASINT    int
+      ASSTRING string
+  }
+
+  4. Pattern Database Management
+
+  - Hot Reload Capability: Dynamic pattern database reloading without service restart
+  - Multi-Tenant Support: Per-customer pattern databases with fallback to default
+  - Pattern Matching: Advanced regex/pattern matching with field extraction
+  - Coordination System: Synchronized reloading across all worker threads
+
+  High-Performance Features
+
+  5. Native C Integration Components
+
+  Create C header and implementation files:
+  // Header structure
+  typedef void (*key_value_cb)(const char* key, const char* value, size_t value_len, int data);
+  typedef struct AccumulatedParams {
+      key_value_cb callback;
+      int data;
+  } AccumulatedParams;
+
+  // Core functions
+  int initialize_engine(const char* filename, const char* module_path);
+  int reload_pattern_db(const char* filename, AccumulatedParams* cb, int workerId);
+  void match_pattern(const char* pattern, size_t pattern_len, const char* program, size_t program_len, int 
+  workerId);
+
+  6. Performance Optimizations
+
+  - Custom GC Settings: debug.SetGCPercent(300) for high-throughput workloads
+  - Memory Pool Management: Efficient memory allocation patterns
+  - Worker Array Design: Pre-allocated worker result arrays indexed by worker ID
+  - Callback Optimization: Minimal overhead callback mechanisms between C and Go
+
+  Required Functionality
+
+  7. Core Processing Logic
+
+  func Parse(inputBatch []*EventWrapper, batchInfo *BatchMeta, worker *WorkerId) []*EventWrapper {
+      // Pattern database initialization and loading
+      // Batch event processing with error handling
+      // Default pattern matching with fallback to customer patterns
+      // Hot reload coordination for pattern databases
+      // Performance tracking and metrics collection
+      // Field mapping and transformation
+      // Result formatting and cleanup
+  }
+
+  8. Pattern Database System
+
+  - XML Pattern Files: Support for syslog-ng pattern database XML format
+  - Field Extraction: Automatic field extraction based on pattern matches
+  - Classification System: Event classification with unknown event handling
+  - Rule Engine: Support for complex parsing rules and conditions
+
+  9. Synchronization and Coordination
+
+  type ReloadMessage struct {
+      WorkerId int
+      Wait     chan bool
+      Options  interface{}
+  }
+
+  func ReloadSync(reload chan *ReloadMessage) {
+      // Coordinate pattern database reloads across all workers
+      // Ensure atomic reloading without dropping events
+      // Handle reload failures gracefully
+  }
+
+  Testing Framework Requirements
+
+  10. Comprehensive Test Suite
+
+  - Build Tag Support: //go:build hyperscan_v4 for conditional compilation
+  - Integration Tests: End-to-end pipeline testing
+  - Unit Tests: Individual component testing with mocks
+  - Performance Tests: Throughput and latency benchmarks
+  - Concurrency Tests: Multi-worker stress testing
+
+  type ParseTestSuite struct {
+      suite.Suite
+      worker       *WorkerId
+      sampleEvents []*EventWrapper
+      batchMeta    *BatchMeta
+  }
+
+  11. Mock Data Generation
+
+  - Sample Events: Realistic log message samples for testing
+  - Pattern Databases: Test pattern databases with various complexity levels
+  - Error Scenarios: Edge cases and malformed input handling
+  - Performance Benchmarks: Scalability testing with various load patterns
+
+  Infrastructure and Dependencies
+
+  12. Build System Requirements
+
+  # Required build configuration
+  build:
+      go build -tags hyperscan_v4 -ldflags="-X main.version=$(VERSION)"
+
+  test:
+      go test -tags hyperscan_v4 ./... -v
+
+  # C library compilation and linking
+
+  13. Configuration Management
+
+  - Hierarchical Config: Support for default and customer-specific configurations
+  - Dynamic Reloading: Runtime configuration updates
+  - Performance Tuning: Configurable worker pools, batch sizes, and thresholds
+  - Pattern Database Paths: Configurable pattern database locations
+
+  14. Error Handling and Monitoring
+
+  - Structured Logging: zap-based logging with performance tracking
+  - Metrics Integration: Prometheus metrics for monitoring
+  - Error Classification: Defect handling and unknown event tracking
+  - Performance Monitoring: Slow operation detection and alerting
+
+  Advanced Features
+
+  15. Memory Management
+
+  - C Memory Safety: Proper cleanup of C allocated memory
+  - Go Memory Optimization: Minimize GC pressure with object pooling
+  - Buffer Management: Efficient string and byte buffer handling
+  - Memory Profiling: Built-in memory profiling capabilities
+
+  16. Scalability Features
+
+  - Horizontal Scaling: Multi-instance deployment support
+  - Worker Pool Optimization: Dynamic worker pool sizing
+  - Load Balancing: Even distribution of parsing load
+  - Resource Management: CPU and memory resource optimization
+
+  Generate a complete, production-ready implementation that matches this architecture, ensuring high
+  performance, reliability, and maintainability suitable for enterprise log processing workloads handling
+  millions of events per day.
